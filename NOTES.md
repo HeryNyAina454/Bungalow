@@ -1,7 +1,7 @@
 # Notes du binôme
 
 **Binôme :** RATOVONDRAINY Davida Mamorisoa (B, ETU3944) et ANDRIAFENOMANANA Hery Ny Aina (A, ETU4156)
-**Groupe / classe :** à compléter par le binôme
+**Groupe / classe :** P18
 
 ## Répartition du travail
 
@@ -24,7 +24,9 @@
 
 Les routes gardent la gestion HTTP dans `public/index.php`; les règles métier sont dans `src/`. L'annulation conserve l'enregistrement et remplit pénalité, remboursement et date; le reste dû est calculé à partir de la pénalité et du versement.
 
-## Cas limites repérés (au moins 5)
+L'implémentation se limite à la partie A; la vérification de disponibilité est intégrée pour que le devis puisse respecter les demandes occupées. Les remises, la taxe, l'acompte et la réservation transactionnelle restent les tâches de la personne B.
+
+## Cas limites repérés
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|

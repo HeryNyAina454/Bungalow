@@ -38,13 +38,13 @@ function demande(): array
 {
     $d = Flight::request()->data;
     return [
-        'id_bungalow' => (int) $d->id_bungalow,
+        'id_bungalow' => filter_var($d->id_bungalow, FILTER_VALIDATE_INT) ?: 0,
         'nom_client' => trim((string) $d->nom_client),
         'email' => trim((string) $d->email),
         'arrivee' => (string) $d->arrivee,
         'depart' => (string) $d->depart,
-        'adultes' => (int) $d->adultes,
-        'enfants' => (int) $d->enfants,
+        'adultes' => filter_var($d->adultes, FILTER_VALIDATE_INT),
+        'enfants' => filter_var($d->enfants, FILTER_VALIDATE_INT),
     ];
 }
 
@@ -53,6 +53,15 @@ function jourDuFormulaire(): string
 {
     $jour = (string) (Flight::request()->data->jour ?: Flight::request()->query->jour);
     return $jour !== '' ? $jour : date('Y-m-d');
+}
+
+/** @return list<array{0:string,1:string|int}> */
+function lignesDevis(array $devis): array
+{
+    return [
+        ['Nombre de nuits', (string) $devis['nuits']],
+        ['Sous-total', $devis['sous_total']],
+    ];
 }
 
 Flight::route('GET /', fn () => page());

@@ -1,7 +1,6 @@
 # Bungalows de Nosy Be
 
-Simulateur de réservation de bungalows à Nosy Be, réalisé avec Flight PHP et SQLite.
-Les règles de gestion du TP figurent dans `tp-etudiant.md`.
+Simulateur de réservation du TP Flight PHP. Le cahier des charges et les jeux d'essai sont décrits dans `tp-etudiant.md`.
 
 ## Démarrage
 
@@ -13,33 +12,28 @@ php -S localhost:8000 -t public    # puis ouvrir http://localhost:8000
 La base SQLite `data/bungalows.sqlite` est créée au premier appel, à partir de `schema.sql` et `seed.sql`.
 Pour repartir de zéro : supprimer ce fichier.
 
-## Vérifications
+## Tests
 
 ```bash
-php tests/regles.php
-php concurrence.php
-php tests/declencheur.php
+php tests/run.php
 ```
-
-Le deuxième script démontre la course sans verrou, puis le refus avec `BEGIN IMMEDIATE`.
-Le troisième vérifie directement le déclencheur SQL bonus.
 
 ## Contenu
 
 | Fichier | Rôle |
 |---|---|
-| `public/index.php` | Routes Flight pour le devis, la réservation, l'annulation et les dates libres |
-| `app/views/accueil.php` | Formulaire, devis et historique des réservations |
-| `src/Disponibilite.php` | Chevauchements, fermetures et recherche d'arrivée libre |
-| `src/Validation.php` | Validité des demandes et capacité |
-| `src/Tarification.php` | Saisons, remises, taxe et acompte |
-| `src/Sejours.php` | Devis, transactions de réservation et annulation |
-| `src/Base.php`, `src/Dates.php` | Connexion SQLite et outils de dates |
+| `public/index.php` | Routes Flight pour le devis et l'annulation |
+| `app/views/accueil.php` | Page unique |
+| `src/Base.php` | Connexion SQLite |
+| `src/Dates.php` | Petits outils de dates |
+| `src/ValidateurDemande.php` | Validation des dates et des occupants |
+| `src/ReglesSejour.php` | Saisons, prix des nuits et durée minimale |
+| `src/Disponibilite.php` | Vérification SQL des réservations et fermetures |
+| `src/CalculateurDevis.php` | Prix des nuits et sous-total saisonnier |
+| `src/ServiceReservation.php` | Annulation logique et calcul de pénalité |
 | `schema.sql`, `seed.sql` | Tables et données de démonstration |
-| `bonus-declencheur.sql` | Protection SQL contre les chevauchements |
-| `concurrence.php` | Démonstration du verrouillage des réservations |
-| `tests/` | Vérifications des règles métier et du déclencheur |
-| `NOTES.md` | Répartition, cas limites et réponses au sujet |
+| `NOTES.md` | Notes du binôme, à compléter |
+| `journal/` | Journaux individuels du binôme |
 
 ## Dépôt public
 
