@@ -17,14 +17,14 @@
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | À faire | Relecture croisée avec la personne B après intégration de ses changements | À faire |
-| 2 | À faire | Relecture croisée avec la personne B après intégration de ses changements | À faire |
-| 3 | À faire | Relecture croisée avec la personne B après intégration de ses changements | À faire |
+| 1 | `42484a1` | Relecture assistée : R2 utilise des bornes strictes et ne compte que les réservations confirmées. Les tests de chevauchement et de départ/arrivée le même jour passent. À transmettre à Davida. | Aucune correction demandée à ce stade |
+| 2 | `42484a1` | Relecture assistée : les calculs R8–R12 utilisent des entiers; les tests de remises, taxe et acompte passent. À transmettre à Davida. | Aucune correction demandée à ce stade |
+| 3 | `42484a1`, tests/documentation `686e24a` | Relecture assistée : l'annulation est logique et la réservation utilise `BEGIN IMMEDIATE`; les tests métier et de concurrence passent. À transmettre à Davida. | Aucune correction demandée à ce stade |
 
-## Étiquettes de fin de niveau posées par moi
+## Étiquettes de fin de niveau existantes
 
-| Niveau | Étiquette Git | Hash |
+| Niveau | Étiquette Git | Hash du commit visé |
 |---|---|---|
-| 1 | En attente de validation commune | — |
-| 2 | En attente de validation commune | — |
-| 3 | En attente de validation commune | — |
+| 1 | `niveau-1-ETU4156` | `9fd3005` |
+| 2 | `niveau-2-ETU4156` | `61aaba9` |
+| 3 | `niveau-3-ETU4156` | `62ee058` |
