@@ -19,6 +19,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 1 | 18/12/2026 | Copilot SDK, modèle fourni par VS Code | Lire le sujet, implémenter ma partie A et livrer sur `Hery` issue de `dev` | Gardée et vérifiée contre le sujet | Implémentation de R1, R3–R7 et R13–R14; disponibilité intégrée pour utiliser le devis; tâches B laissées de côté | `php tests/run.php`, lint PHP et essais HTTP du devis et de l'annulation | `9fd3005`, `61aaba9`, `384ab65` |
+| 2 | 18/12/2026 | Copilot SDK, modèle fourni par VS Code | Auditer complètement la partie A et vérifier les limites de dates, saisons et annulations | Gardée après correction d’un cas invalide | Refus des nombres d’occupants non entiers et gestion sûre des très grands nombres; tests de frontières ajoutés | Suite `php tests/run.php`, lint PHP et essais HTTP de refus/acceptation | `62ee058` |
 
 ## Bilan personnel (trois à cinq lignes)
 
