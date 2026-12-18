@@ -1,8 +1,8 @@
 # Journal de bord individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** ANDRIAFENOMANANA Hery Ny Aina
+**Numéro étudiant :** ETU4156
+**Binôme avec :** RATOVONDRAINY Davida Mamorisoa (ETU3944)
 
 ## Mode d'emploi
 
