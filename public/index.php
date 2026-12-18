@@ -5,6 +5,9 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\CalculateurDevis;
+use Bungalows\ServiceReservation;
+use Bungalows\ValidateurDemande;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -33,13 +36,13 @@ function demande(): array
 {
     $d = Flight::request()->data;
     return [
-        'id_bungalow' => (int) $d->id_bungalow,
+        'id_bungalow' => filter_var($d->id_bungalow, FILTER_VALIDATE_INT) ?: 0,
         'nom_client' => trim((string) $d->nom_client),
         'email' => trim((string) $d->email),
         'arrivee' => (string) $d->arrivee,
         'depart' => (string) $d->depart,
-        'adultes' => (int) $d->adultes,
-        'enfants' => (int) $d->enfants,
+        'adultes' => filter_var($d->adultes, FILTER_VALIDATE_INT),
+        'enfants' => filter_var($d->enfants, FILTER_VALIDATE_INT),
     ];
 }
 
@@ -50,11 +53,61 @@ function jourDuFormulaire(): string
     return $jour !== '' ? $jour : date('Y-m-d');
 }
 
+/** @return list<array{0:string,1:string|int}> */
+function lignesDevis(array $devis): array
+{
+    return [
+        ['Nombre de nuits', (string) $devis['nuits']],
+        ['Sous-total', $devis['sous_total']],
+    ];
+}
+
 Flight::route('GET /', fn () => page());
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
+Flight::route('POST /devis', function (): void {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+    $db = Base::ouvrir();
+    $validation = ValidateurDemande::valider($db, $saisie, $jour);
+    $erreurs = $validation['erreurs'];
+    $devis = null;
+    if ($erreurs === []) {
+        $erreurs = ServiceReservation::erreursDisponibiliteEtDuree($db, $saisie);
+        if ($erreurs === []) {
+            $devis = CalculateurDevis::calculer($saisie, $validation['bungalow']);
+        }
+    }
+
+    page([
+        'saisie' => $saisie,
+        'jour' => $jour,
+        'resultat' => [
+            'erreurs' => $erreurs,
+            'lignes' => $devis === null ? [] : lignesDevis($devis),
+            'detail' => $devis['detail'] ?? [],
+            'reservable' => false,
+        ],
+    ]);
+});
+
+Flight::route('POST /annuler/@id', function (string $id): void {
+    $resultat = ServiceReservation::annuler(Base::ouvrir(), (int) $id, jourDuFormulaire());
+    if ($resultat['erreurs'] !== []) {
+        page(['message' => ['type' => 'erreur', 'texte' => implode(' ', $resultat['erreurs'])]]);
+        return;
+    }
+
+    page([
+        'message' => ['type' => 'ok', 'texte' => 'Réservation annulée.'],
+        'resultat' => [
+            'erreurs' => [],
+            'lignes' => [
+                ['Pénalité', $resultat['penalite']],
+                ['Remboursement', $resultat['remboursement']],
+                ['Reste dû', $resultat['reste_du']],
+            ],
+        ],
+    ]);
+});
 
 Flight::start();
