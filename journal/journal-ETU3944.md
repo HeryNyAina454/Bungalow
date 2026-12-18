@@ -21,6 +21,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12/2026 13h56 | 2 | Calcul du devis, saisons, remises, taxe et acompte (R5-R12) | `42484a1` | Jeux A, B, C, D, F, G et H | Montants comparés aux résultats attendus |
 | 3 | 18/12/2026 13h56 | 3 | Réservation transactionnelle et annulation (R13-R15) | `42484a1` | Annulation normale/haute saison et `php concurrence.php` | `BEGIN IMMEDIATE` testé avec deux connexions |
 | 4 | 18/12/2026 13h57 | Bonus | Tests, notes, déclencheur SQL et captures | `686e24a` | `php tests/regles.php`, `php tests/declencheur.php` | Quatre captures ajoutées dans `captures/` |
+| 5 | 18/12/2026 14h43 | Journaux | Correction des colonnes du journal IA | `9f432aa` | Ligne du tableau vérifiée à 8 colonnes | Alignement rétabli avec les en-têtes |
 
 ## Relectures croisées
 
