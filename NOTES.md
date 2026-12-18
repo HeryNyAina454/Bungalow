@@ -16,7 +16,7 @@
 - `ValidateurDemande` vérifie les dates, les occupants, la capacité et l'existence du bungalow.
 - `ReglesSejour` calcule le coefficient saisonnier, le prix d'une nuit et le séjour minimal.
 - `Disponibilite` vérifie en une requête SQL les réservations et fermetures qui chevauchent la demande.
-- `CalculateurDevis` calcule le prix détaillé et les totaux du devis.
+- `CalculateurDevis` calcule les prix nuit par nuit et le sous-total.
 - `ServiceReservation` calcule la pénalité et réalise l'annulation logique.
 - `public/index.php` limite les routes à la lecture des formulaires et à l'affichage.
 

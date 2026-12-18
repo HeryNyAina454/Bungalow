@@ -23,8 +23,10 @@ final class ValidateurDemande
         }
 
         $erreurs = [];
-        $adultes = (int) ($demande['adultes'] ?? 0);
-        $enfants = (int) ($demande['enfants'] ?? 0);
+        $adultes = filter_var($demande['adultes'] ?? null, FILTER_VALIDATE_INT);
+        $enfants = filter_var($demande['enfants'] ?? null, FILTER_VALIDATE_INT);
+        $adultesValides = is_int($adultes);
+        $enfantsValides = is_int($enfants);
 
         if ($arrivee < $jour) {
             $erreurs[] = "L'arrivée ne peut pas être dans le passé.";
@@ -37,10 +39,15 @@ final class ValidateurDemande
                 $erreurs[] = 'Un séjour ne peut pas dépasser 30 nuits.';
             }
         }
-        if ($adultes < 1) {
+        if (!$adultesValides) {
+            $erreurs[] = 'Le nombre d’adultes doit être un entier.';
+        } elseif ($adultes < 1) {
             $erreurs[] = 'Le séjour doit comprendre au moins un adulte.';
         }
-        if ($enfants < 0 || $adultes < 0) {
+        if (!$enfantsValides) {
+            $erreurs[] = 'Le nombre d’enfants doit être un entier.';
+        }
+        if (($adultesValides && $adultes < 0) || ($enfantsValides && $enfants < 0)) {
             $erreurs[] = 'Le nombre de personnes ne peut pas être négatif.';
         }
 
@@ -52,8 +59,9 @@ final class ValidateurDemande
             return ['erreurs' => $erreurs, 'bungalow' => null];
         }
 
-        if ($adultes >= 0 && $enfants >= 0) {
-            $places = $adultes + intdiv($enfants + 1, 2);
+        if ($adultesValides && $enfantsValides && $adultes >= 0 && $enfants >= 0) {
+            $placesEnfants = intdiv($enfants, 2) + ($enfants % 2);
+            $places = $adultes + $placesEnfants;
             if ($places > (int) $bungalow['capacite']) {
                 $erreurs[] = 'La capacité du bungalow est dépassée.';
             }
