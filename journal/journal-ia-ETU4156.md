@@ -4,28 +4,21 @@
 **Numéro étudiant :** ETU4156
 **Binôme avec :** RATOVONDRAINY Davida Mamorisoa (ETU3944)
 
-## Règle
-
-L'usage d'un assistant IA est **autorisé, à condition de le déclarer** dans ce journal. Vous restez responsable du code livré : vous devez pouvoir l'expliquer et le modifier en séance.
-
-À déclarer : chaque échange qui a influencé le code, les jeux d'essai, la table de décision, les notes ou les réponses aux questions. Une ligne par échange important (pas par message). Si vous n'avez pas utilisé d'IA, écrivez-le en une phrase dans la section « Journal ».
-
-## Mode d'emploi
-
-Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par exemple `journal/journal-ia-ETU1234.md`. Chaque personne du binôme tient son propre fichier. Validez-le et poussez-le avec le reste (`git push`) : il fait partie du dépôt public.
-
 ## Journal
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 1 | 18/12/2026 | Copilot SDK, modèle fourni par VS Code | Lire le sujet, implémenter ma partie A et livrer sur `Hery` issue de `dev` | Gardée et vérifiée contre le sujet | Implémentation de R1, R3–R7 et R13–R14; disponibilité intégrée pour utiliser le devis; tâches B laissées de côté | `php tests/run.php`, lint PHP et essais HTTP du devis et de l'annulation | `9fd3005`, `61aaba9`, `384ab65` |
-| 2 | 18/12/2026 | Copilot SDK, modèle fourni par VS Code | Auditer complètement la partie A et vérifier les limites de dates, saisons et annulations | Gardée après correction d’un cas invalide | Refus des nombres d’occupants non entiers et gestion sûre des très grands nombres; tests de frontières ajoutés | Suite `php tests/run.php`, lint PHP et essais HTTP de refus/acceptation | `62ee058` |
+| 1 | 13h51 | Copilot SDK, modèle fourni par VS Code | Implémenter la validation des dates, adultes et capacité (R1, R3, R4) | Gardée puis ajustée après vérification | J'ai choisi le périmètre A; l'assistant a produit l'implémentation et les tests | Cas de dates invalides, dates passées et capacité; `php tests/run.php` | `9fd3005` |
+| 2 | 13h51 | Copilot SDK, modèle fourni par VS Code | Implémenter les saisons, majorations de week-end et séjour minimal (R5–R7) | Modifiée après vérification des bornes saisonnières | J'ai demandé la couverture de R5–R7; l'assistant a corrigé la haute saison de juillet à septembre | Prix du 4 février, 5 février et 16 juillet; tests des bornes | `61aaba9` |
+| 3 | 13h52 | Copilot SDK, modèle fourni par VS Code | Implémenter l'annulation et les seuils haute saison (R13–R14) | Gardée puis vérifiée | L'assistant a écrit les règles et les tests; j'ai précisé que les intégrations vers `dev` et `main` seraient faites par moi | Pénalités hors saison et haute saison, remboursements et refus | `384ab65` |
+| 4 | 14h49 | Copilot SDK, modèle fourni par VS Code | Auditer la partie A et renforcer les cas limites de validation et d'annulation | Gardée après correction | Revue des cas non entiers et ajout de tests de frontières | `php tests/run.php`, lint PHP et essais HTTP du devis | `62ee058` |
+| 5 | 14h57 | Copilot SDK, modèle fourni par VS Code | Mettre les deux journaux au format des modèles fournis et demander une répartition 40 % / 60 % | Format gardé; pourcentage non retenu, car il n'est pas mesuré | J'ai fourni les modèles et demandé leur mise en forme; les contributions sont décrites par tâches plutôt que par un pourcentage inventé | Comparaison des champs et des journaux aux commits; relectures croisées signalées comme en attente | À renseigner après le commit |
 
-## Bilan personnel (trois à cinq lignes)
+## Bilan personnel
 
-1. Une première version du calcul saisonnier oubliait la haute saison de juillet à septembre; l'écart avec R5 a été repéré et corrigé avec le test du 16 juillet.
-2. Les intervalles de séjour sont semi-ouverts : le départ n'est pas une nuit, donc départ et arrivée le même jour ne se chevauchent pas.
-3. R14 dépend uniquement de la nuit d'arrivée : en haute saison, les seuils de pénalité sont doublés.
+1. L'assistant a généré une grande partie du code et des tests de la partie A; j'ai défini le périmètre et les consignes de livraison.
+2. Les vérifications effectuées couvrent les bornes de saisons, la capacité et les paliers d'annulation.
+3. À confirmer par moi : je peux expliquer les règles R1, R3–R7 et R13–R14 sans l'assistant.
 
 ## Déclaration
 
