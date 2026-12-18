@@ -5,9 +5,9 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\CalculateurDevis;
-use Bungalows\ServiceReservation;
-use Bungalows\ValidateurDemande;
+use Bungalows\Disponibilite;
+use Bungalows\Sejours;
+use Bungalows\Dates;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -28,6 +28,8 @@ function page(array $extra = []): void
         'saisie' => [],
         'resultat' => null,
         'message' => null,
+        'recherche_libre' => null,
+        'prochaine_arrivee' => null,
     ]);
 }
 
@@ -67,46 +69,74 @@ Flight::route('GET /', fn () => page());
 Flight::route('POST /devis', function (): void {
     $saisie = demande();
     $jour = jourDuFormulaire();
-    $db = Base::ouvrir();
-    $validation = ValidateurDemande::valider($db, $saisie, $jour);
-    $erreurs = $validation['erreurs'];
-    $devis = null;
-    if ($erreurs === []) {
-        $erreurs = ServiceReservation::erreursDisponibiliteEtDuree($db, $saisie);
-        if ($erreurs === []) {
-            $devis = CalculateurDevis::calculer($saisie, $validation['bungalow']);
-        }
+    page([
+        'saisie' => $saisie,
+        'jour' => $jour,
+        'resultat' => Sejours::devis(Base::ouvrir(), $saisie, $jour),
+    ]);
+});
+
+Flight::route('POST /reserver', function (): void {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+    $resultat = Sejours::reserver(Base::ouvrir(), $saisie, $jour);
+    if (isset($resultat['reservation_id'])) {
+        page([
+            'saisie' => $saisie,
+            'jour' => $jour,
+            'resultat' => $resultat,
+            'message' => ['type' => 'ok', 'texte' => 'Réservation confirmée. Acompte enregistré comme versé.'],
+        ]);
+        return;
     }
 
     page([
         'saisie' => $saisie,
         'jour' => $jour,
-        'resultat' => [
-            'erreurs' => $erreurs,
-            'lignes' => $devis === null ? [] : lignesDevis($devis),
-            'detail' => $devis['detail'] ?? [],
-            'reservable' => false,
-        ],
+        'resultat' => $resultat,
+        'message' => ['type' => 'erreur', 'texte' => 'La réservation n’a pas été enregistrée.'],
     ]);
 });
 
 Flight::route('POST /annuler/@id', function (string $id): void {
-    $resultat = ServiceReservation::annuler(Base::ouvrir(), (int) $id, jourDuFormulaire());
-    if ($resultat['erreurs'] !== []) {
-        page(['message' => ['type' => 'erreur', 'texte' => implode(' ', $resultat['erreurs'])]]);
-        return;
-    }
-
+    $jour = jourDuFormulaire();
+    $annulation = Sejours::annuler(Base::ouvrir(), (int) $id, $jour);
     page([
-        'message' => ['type' => 'ok', 'texte' => 'Réservation annulée.'],
-        'resultat' => [
-            'erreurs' => [],
-            'lignes' => [
-                ['Pénalité', $resultat['penalite']],
-                ['Remboursement', $resultat['remboursement']],
-                ['Reste dû', $resultat['reste_du']],
-            ],
+        'jour' => $jour,
+        'message' => [
+            'type' => $annulation['ok'] ? 'ok' : 'erreur',
+            'texte' => $annulation['message'],
         ],
+    ]);
+});
+
+Flight::route('POST /libre', function (): void {
+    $donnees = Flight::request()->data;
+    $recherche = [
+        'id_bungalow' => (int) $donnees->id_bungalow,
+        'nuits' => (int) $donnees->nuits,
+        'debut' => (string) $donnees->debut,
+    ];
+    if (Dates::lire($recherche['debut']) === null) {
+        $prochaineArrivee = ['erreur' => 'La date de début de recherche est invalide.'];
+    } elseif ($recherche['nuits'] < 1 || $recherche['nuits'] > 30) {
+        $prochaineArrivee = ['erreur' => 'Le nombre de nuits doit être compris entre 1 et 30.'];
+    } else {
+        try {
+            $dateLibre = Disponibilite::prochaineArriveeLibre(
+                Base::ouvrir(),
+                $recherche['id_bungalow'],
+                $recherche['debut'],
+                $recherche['nuits']
+            );
+            $prochaineArrivee = ['date' => $dateLibre];
+        } catch (InvalidArgumentException $erreur) {
+            $prochaineArrivee = ['erreur' => $erreur->getMessage()];
+        }
+    }
+    page([
+        'recherche_libre' => $recherche,
+        'prochaine_arrivee' => $prochaineArrivee,
     ]);
 });
 
