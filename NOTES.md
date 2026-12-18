@@ -1,24 +1,28 @@
 # Notes du binôme
 
-**Binôme :** ANDRIAFENOMANANA Hery Ny Aina (A) et RATOVONDRAINY Davida Mamorisoa (B)
-**Groupe / classe :** à compléter
+**Binôme :** RATOVONDRAINY Davida Mamorisoa (B, ETU3944) et ANDRIAFENOMANANA Hery Ny Aina (A, ETU4156)
+**Groupe / classe :** P18
 
 ## Répartition du travail
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | Validation R1, R3, R4 | Disponibilité R2 |
-| 2 | Saisons, week-end et séjour minimal R5–R7 | Remises, taxe et acompte R8–R12 |
-| 3 | Annulation R13–R14 | Réservation sûre R15 |
+| 2 | Saisons, week-end, durée minimale R5-R7 | Remises, taxe, acompte R8-R12 |
+| 3 | Annulation R13-R14 | Réservation sûre R9, R15 |
 
 ## Architecture choisie
 
-- `ValidateurDemande` vérifie les dates, les occupants, la capacité et l'existence du bungalow.
-- `ReglesSejour` calcule le coefficient saisonnier, le prix d'une nuit et le séjour minimal.
-- `Disponibilite` vérifie en une requête SQL les réservations et fermetures qui chevauchent la demande.
-- `CalculateurDevis` calcule le prix détaillé et les totaux du devis.
-- `ServiceReservation` calcule la pénalité et réalise l'annulation logique.
-- `public/index.php` limite les routes à la lecture des formulaires et à l'affichage.
+| Classe | Rôle |
+|---|---|
+| `Base` | Ouvre les connexions SQLite |
+| `Dates` | Valide et manipule les dates et nuits |
+| `Disponibilite` | Compte les réservations/fermetures en conflit dans une requête; trouve aussi la prochaine arrivée libre |
+| `Validation` | Valide les dates, les occupants, la capacité et l'existence du bungalow |
+| `Tarification` | Calcule saison, minimum de séjour, prix de nuit, remises, taxe et acompte |
+| `Sejours` | Assemble les contrôles du devis, réserve sous `BEGIN IMMEDIATE` et annule logiquement |
+
+Les routes gardent la gestion HTTP dans `public/index.php`; les règles métier sont dans `src/`. L'annulation conserve l'enregistrement et remplit pénalité, remboursement et date; le reste dû est calculé à partir de la pénalité et du versement.
 
 L'implémentation se limite à la partie A; la vérification de disponibilité est intégrée pour que le devis puisse respecter les demandes occupées. Les remises, la taxe, l'acompte et la réservation transactionnelle restent les tâches de la personne B.
 
@@ -26,33 +30,46 @@ L'implémentation se limite à la partie A; la vérification de disponibilité e
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
-| 1 | R1 | Une date comme le 30 février est normalisée par PHP | Comparer le format retourné à la saisie et refuser si différent | Test d'une arrivée au 30 février : un seul refus |
-| 2 | R2 | Un départ et une arrivée le même jour | Les intervalles sont semi-ouverts : `arrivée < autre départ` et `départ > autre arrivée` | Essai Ylang du 16 janvier juste après le séjour du 14 au 16 |
-| 3 | R3 | Un nombre impair d'enfants | Chaque paire d'enfants prend une place, arrondi supérieur | Test Vanille 2 adultes / 5 enfants refusé, 2 / 4 accepté |
-| 4 | R5–R6 | Vendredi de haute saison | Multiplier les coefficients saison et week-end, puis arrondir en ariary | Vanille le vendredi 16 juillet : 324 000 Ar |
-| 5 | R7 | Séjour avec une nuit de Noël ou une nuit haute saison | Le seuil de 5 nuits prime sur 3; sinon une nuit haute impose 3 | Tests de Noël et du 15 juillet |
-| 6 | R13–R14 | Annulation 13 jours avant une arrivée haute saison | La plage haute saison utilise les seuils doublés : pénalité de 70 % | Test du séjour d'août annulé le 28 juillet |
-| 7 | R13 | L'acompte est inférieur à la pénalité | Le remboursement et le reste dû sont chacun bornés à zéro | Cas de pénalité 319 200 Ar avec 137 000 Ar versés |
+| 1 | R1-R2 | Départ et arrivée le même jour | Pas de chevauchement : les bornes de fin sont exclusives | Tests Janvier (16 → 18) et bord de fermeture |
+| 2 | R1 | 30 février ou date au format non canonique | Rejeter les dates qui ne sont pas de vraies dates `AAAA-MM-JJ` | `tests/regles.php` |
+| 3 | R3 | Un enfant dans un bungalow de deux places | Une demi-place est arrondie vers le haut | Test capacité Ylang 2 adultes + 1 enfant |
+| 4 | R7 | Séjour qui touche la haute saison ou Noël au jour près | Chaque nuit est testée; Noël prime avec 5 nuits minimum | Jeux d'essai documentés et tests de tarifs |
+| 5 | R9-R10 | Client fidèle et remise de durée concurrente | Une seule remise; la plus forte gagne, durée en cas d'égalité | Devis de 7 nuits et test Faly |
+| 6 | R11 | Séjour de plus de 7 nuits | Taxe limitée aux 7 premières nuits, enfants exclus | Devis F : 2 adultes × 2 000 × 7 = 28 000 Ar |
+| 7 | R12 | Arrivée dans moins de 7 jours | Acompte égal au net, sinon 30 % arrondis au millier supérieur | Devis G du sujet et tests des montants |
+| 8 | R14 | Haute saison déterminée par une nuit après l'arrivée | Les seuils doublés dépendent uniquement de la nuit d'arrivée | Annulation testée le 28 juillet pour une arrivée le 10 août |
+| 9 | R15 | Deux connexions contrôlent avant d'insérer | `BEGIN IMMEDIATE` sérialise la vérification et l'insertion | `php concurrence.php` |
 
 ## Table de décision de l'annulation
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
-|---|---:|---:|
-| 14 ou plus | 0 % | 0 % à partir de 28 jours |
-| 7 à 13 | 30 % | 30 % de 14 à 27 jours |
-| 2 à 6 | 70 % | 70 % de 4 à 13 jours |
-| 0 à 1 ou arrivée dépassée | 100 % | 100 % de 0 à 3 jours ou arrivée dépassée |
+|---|---|---|
+| 14 jours ou plus / 28 ou plus | 0 % | 0 % |
+| 7 à 13 / 14 à 27 | 30 % | 30 % |
+| 2 à 6 / 4 à 13 | 70 % | 70 % |
+| 0 à 1, arrivée dépassée / 0 à 3, arrivée dépassée | 100 % | 100 % |
 
 ## Réponses aux questions
 
-1. Deux séjours se chevauchent si `arrivée1 < départ2` **et** `départ1 > arrivée2`. Ces comparaisons strictes laissent partager le jour du départ, qui n'est pas une nuit.
-2. Un client part le matin et un autre arrive l'après-midi du même jour. Le bungalow est occupé par deux séjours, mais pas par deux clients la même nuit; le personnel peut nettoyer entre les deux.
-3. En C, la fidélité pourrait être calculée mais la remise de longue durée (10 %) est plus forte que la fidélité (8 %); R10 impose de retenir une seule remise. En E, une nuit haute saison rend la fidélité non applicable selon R9. Aucune remise ne s'applique.
-4. La taxe est plafonnée aux sept premières nuits : `2 adultes × 2 000 Ar × 7 nuits = 28 000 Ar`.
-5. Le 14 juillet est en saison moyenne, avec les seuils normaux : 13 jours donne 30 %. Le 15 juillet est le premier jour de haute saison; les seuils sont doublés, et 13 jours tombe dans la tranche 4–13 jours à 70 %.
-6. `DELETE` ferait perdre le statut et les dates de la réservation, ainsi que les montants nets, versés, pénalisés et remboursés nécessaires à l'historique financier.
-7. Sans verrou, A vérifie la disponibilité, B vérifie aussi la disponibilité, A insère, puis B insère : les deux voient une place libre. `BEGIN IMMEDIATE` prend le verrou d'écriture avant la vérification; B attend, puis voit la réservation de A et est refusé.
+1. Deux séjours [début1, fin1) et [début2, fin2) se chevauchent si et seulement si `début1 < fin2` **et** `début2 < fin1`. Les dates de départ sont exclusives.
+2. Le bungalow peut être nettoyé après le départ du matin et remis au client qui arrive l'après-midi : aucune nuit n'est louée deux fois.
+3. En C, la fidélité est applicable mais une remise de durée plus forte la remplace (elles ne se cumulent pas). En E, une nuit de haute saison rend la fidélité non applicable; elle n'entre donc pas dans la comparaison.
+4. La taxe est plafonnée aux sept premières nuits : `2 adultes × 2 000 Ar × min(7, 14) = 28 000 Ar`.
+5. Pour une arrivée le 14 juillet, 13 jours avant donne le palier 7-13 (30 %). Pour une arrivée en haute saison le 15 juillet, les seuils doublent : 13 jours tombe dans le palier 4-13 (70 %). Seule la nuit d'arrivée fixe la saison.
+6. Une suppression effacerait notamment l'historique du séjour (client, bungalow et dates) et la trace financière (net, acompte, pénalité et remboursement), utiles à la gérante et au suivi de fidélité.
+7. Sans verrou, A et B lisent toutes deux « libre », puis A insère et B insère : doublon. `BEGIN IMMEDIATE` obtient le verrou d'écriture avant le contrôle; B ne peut donc pas valider son état périmé et, après le commit de A, son nouveau contrôle constate l'occupation.
 
 ## Bogue le plus instructif
 
-Le calcul initial de la haute saison couvrait Noël, mais oubliait la période du 15 juillet au 15 septembre. Les tarifs d'été et les seuils d'annulation étaient alors faux. Le calcul a été corrigé pour reconnaître les deux intervalles, puis vérifié avec le tarif du 16 juillet et l'annulation du séjour d'août.
+Après une réservation réussie, la page affichait encore le bouton de réservation. La réponse du devis gardait `reservable = true`, ce qui rendait l'action à nouveau visible. Le résultat est maintenant marqué non réservable après le `COMMIT`; le test de double réservation confirme aussi le refus côté serveur.
+
+## Question bonus
+
+Le déclencheur protège la base contre un `INSERT` direct concurrent avec un séjour confirmé déjà enregistré, mais ne remplace pas `BEGIN IMMEDIATE`: il ne couvre pas toute la séquence de validation (capacité, dates, fermeture et calcul du devis) et ne garantit pas que le devis et l'insertion reposent sur le même état. Il constitue une défense supplémentaire.
+
+## Captures d'écran
+
+- `captures/devis.png` : devis affichant les montants et le détail des nuits.
+- `captures/refus.png` : refus d'indisponibilité.
+- `captures/reservation.png` : confirmation et acompte enregistré.
+- `captures/annulation.png` : pénalité, remboursement et reste dû après annulation.
