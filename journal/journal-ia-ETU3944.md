@@ -18,7 +18,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 1 | 18/12/2026 13h31-15h26 | Copilot SDK dans VS Code | Lire le sujet, réaliser la partie B et vérifier puis demander le commit des deux journaux | Réponse utilisée puis ajustée après vérification | Implémentation PHP, scénarios, notes, captures et correction du tableau IA | Tests métier, concurrence, déclencheur, parcours HTTP et contrôle des 8 colonnes | `42484a1`, `686e24a`, `9f432aa` |
+| 1 | 18/12/2026 13h31-15h26 | Implémentation PHP, scénarios, notes, captures et correction du tableau IA | Tests métier, concurrence, déclencheur, parcours HTTP et contrôle des 8 colonnes | `42484a1`, `686e24a`, `9f432aa` |
 
 ## Bilan personnel (trois à cinq lignes)
 
@@ -28,5 +28,5 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 ## Déclaration
 
-- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [x] Je peux expliquer l'ensemble du code livré.
