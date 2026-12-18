@@ -18,16 +18,13 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
+| 1 | 18/12/2026 | Copilot SDK, modèle fourni par VS Code | Lire le sujet, implémenter ma partie A et livrer sur `Hery` issue de `dev` | Gardée et vérifiée contre le sujet | Implémentation de R1, R3–R7 et R13–R14; disponibilité intégrée pour utiliser le devis; tâches B laissées de côté | `php tests/run.php`, lint PHP et essais HTTP du devis et de l'annulation | `9fd3005`, `61aaba9`, `384ab65` |
 
 ## Bilan personnel (trois à cinq lignes)
 
-1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
-2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+1. Une première version du calcul saisonnier oubliait la haute saison de juillet à septembre; l'écart avec R5 a été repéré et corrigé avec le test du 16 juillet.
+2. Les intervalles de séjour sont semi-ouverts : le départ n'est pas une nuit, donc départ et arrivée le même jour ne se chevauchent pas.
+3. R14 dépend uniquement de la nuit d'arrivée : en haute saison, les seuils de pénalité sont doublés.
 
 ## Déclaration
 
